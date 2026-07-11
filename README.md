@@ -204,3 +204,7 @@ Tunables (uniforms on the node): `contrastAbs`, `contrastRel`, `cohMin`, `streng
 - The unrolled WGSL is large; the very first pipeline compile on a machine can take
   tens of seconds to minutes in Chrome (Dawn caches it — every later load is fast).
   The demo lazy-compiles pipelines per mode to keep startup quick.
+
+## License
+
+MIT — see [LICENSE](LICENSE). Do whatever you like with it; a link back is appreciated.
