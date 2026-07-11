@@ -7,46 +7,55 @@
   "spatial": {
     "noaa": {
       "edgePSNR": 11.548,
+      "globalPSNR": 22.278,
       "textureRMSE": 0,
       "textureAlteredPct": 0
     },
     "fxaa311": {
-      "edgePSNR": 16.659,
-      "textureRMSE": 76.0057,
-      "textureAlteredPct": 39.553
+      "edgePSNR": 15.725,
+      "globalPSNR": 28.696,
+      "textureRMSE": 39.8355,
+      "textureAlteredPct": 36.048
     },
     "fxaathree": {
       "edgePSNR": 16.082,
+      "globalPSNR": 25.451,
       "textureRMSE": 52.2912,
       "textureAlteredPct": 37.646
     },
     "smaa": {
       "edgePSNR": 15.749,
+      "globalPSNR": 23.741,
       "textureRMSE": 12.8975,
       "textureAlteredPct": 12.23
     },
     "smaalin": {
       "edgePSNR": 19.909,
+      "globalPSNR": 23.908,
       "textureRMSE": 21.6626,
       "textureAlteredPct": 12.245
     },
     "icaa": {
       "edgePSNR": 21.326,
+      "globalPSNR": 22.651,
       "textureRMSE": 10.7986,
       "textureAlteredPct": 6.682
     },
     "icaafast": {
       "edgePSNR": 19.364,
+      "globalPSNR": 22.632,
       "textureRMSE": 10.9024,
       "textureAlteredPct": 5.794
     },
     "traa": {
-      "edgePSNR": 15.005,
-      "textureRMSE": 36.9937,
-      "textureAlteredPct": 43.099
+      "edgePSNR": 14.708,
+      "globalPSNR": 30.134,
+      "textureRMSE": 37.7418,
+      "textureAlteredPct": 43.058
     },
     "ssaa": {
       "edgePSNR": 17.071,
+      "globalPSNR": 33.728,
       "textureRMSE": 33.4069,
       "textureAlteredPct": 42.587
     }
@@ -62,11 +71,11 @@
       "excessRoughness": 0.5914
     },
     "fxaa311": {
-      "flicker": 1.0252,
-      "excessVsRef": 0.0508,
-      "deltaErr": 1.7767,
-      "roughness": 1.8006,
-      "excessRoughness": 0.4039
+      "flicker": 1.0298,
+      "excessVsRef": 0.0555,
+      "deltaErr": 1.6449,
+      "roughness": 1.7664,
+      "excessRoughness": 0.3697
     },
     "fxaathree": {
       "flicker": 1.0366,
@@ -104,11 +113,11 @@
       "excessRoughness": 0.3845
     },
     "traa": {
-      "flicker": 0.9595,
-      "excessVsRef": -0.0148,
-      "deltaErr": 1.3921,
-      "roughness": 0.5257,
-      "excessRoughness": -0.871
+      "flicker": 0.9944,
+      "excessVsRef": 0.0201,
+      "deltaErr": 1.4075,
+      "roughness": 0.522,
+      "excessRoughness": -0.8747
     },
     "ssaa": {
       "flicker": 0.9776,
@@ -122,116 +131,116 @@
     "target": "1920x1080",
     "pingpong": false,
     "noaa": {
-      "wallMs16x": 0.1521,
+      "wallMs16x": 0.1208,
       "wallDelta16x": 0,
-      "gpuMsMin16x": 0.0143,
+      "gpuMsMin16x": 0.0102,
       "gpuDeltaMin16x": 0
     },
     "fxaa311": {
-      "wallMs16x": 0.15,
-      "wallDelta16x": -0.0104,
-      "gpuMsMin16x": 0.0348,
-      "gpuDeltaMin16x": 0.0205
+      "wallMs16x": 0.1271,
+      "wallDelta16x": -0.0083,
+      "gpuMsMin16x": 0.0256,
+      "gpuDeltaMin16x": 0.0154
     },
     "fxaathree": {
-      "wallMs16x": 0.325,
-      "wallDelta16x": 0.1542,
-      "gpuMsMin16x": 0.1802,
-      "gpuDeltaMin16x": 0.1659
+      "wallMs16x": 0.2062,
+      "wallDelta16x": 0.0687,
+      "gpuMsMin16x": 0.1249,
+      "gpuDeltaMin16x": 0.1147
     },
     "smaa": {
-      "wallMs16x": 0.1688,
-      "wallDelta16x": 0.0229,
-      "gpuMsMin16x": 0.0399,
-      "gpuDeltaMin16x": 0.0256
+      "wallMs16x": 0.3562,
+      "wallDelta16x": 0.2417,
+      "gpuMsMin16x": 0.0287,
+      "gpuDeltaMin16x": 0.0184
     },
     "smaalin": {
-      "wallMs16x": 0.1646,
-      "wallDelta16x": 0.0104,
-      "gpuMsMin16x": 0.0717,
-      "gpuDeltaMin16x": 0.0573
+      "wallMs16x": 0.5083,
+      "wallDelta16x": 0.3625,
+      "gpuMsMin16x": 0.0492,
+      "gpuDeltaMin16x": 0.0389
     },
     "icaa": {
-      "wallMs16x": 0.2875,
-      "wallDelta16x": 0.1292,
-      "gpuMsMin16x": 0.1649,
-      "gpuDeltaMin16x": 0.1505
+      "wallMs16x": 0.1854,
+      "wallDelta16x": 0.0563,
+      "gpuMsMin16x": 0.1167,
+      "gpuDeltaMin16x": 0.1065
     },
     "icaafast": {
-      "wallMs16x": 0.1604,
-      "wallDelta16x": 0.0063,
-      "gpuMsMin16x": 0.0666,
-      "gpuDeltaMin16x": 0.0522
+      "wallMs16x": 0.1104,
+      "wallDelta16x": -0.0208,
+      "gpuMsMin16x": 0.0481,
+      "gpuDeltaMin16x": 0.0379
     },
     "traa": {
-      "wallMs16x": 0.1833,
-      "wallDelta16x": 0.0354,
-      "gpuMsMin16x": 0.1905,
-      "gpuDeltaMin16x": 0.1761
+      "wallMs16x": 0.5208,
+      "wallDelta16x": 0.4062,
+      "gpuMsMin16x": 0.1321,
+      "gpuDeltaMin16x": 0.1219
     },
     "ssaa": {
-      "wallMs16x": 0.1917,
-      "wallDelta16x": 0.0458,
-      "gpuMsMin16x": 0.0655,
-      "gpuDeltaMin16x": 0.0512
+      "wallMs16x": 1.7042,
+      "wallDelta16x": 1.5938,
+      "gpuMsMin16x": 0.0481,
+      "gpuDeltaMin16x": 0.0379
     }
   },
   "perf16x": {
     "target": "4608x3072",
     "pingpong": false,
     "noaa": {
-      "wallMs16x": 0.1167,
+      "wallMs16x": 0.1271,
       "wallDelta16x": 0,
       "gpuMsMin16x": 0.0584,
       "gpuDeltaMin16x": 0
     },
     "fxaa311": {
-      "wallMs16x": 0.2229,
-      "wallDelta16x": 0.0958,
+      "wallMs16x": 0.2167,
+      "wallDelta16x": 0.075,
       "gpuMsMin16x": 0.1516,
       "gpuDeltaMin16x": 0.0932
     },
     "fxaathree": {
-      "wallMs16x": 0.8771,
-      "wallDelta16x": 0.7646,
-      "gpuMsMin16x": 0.7526,
-      "gpuDeltaMin16x": 0.6943
+      "wallMs16x": 0.8646,
+      "wallDelta16x": 0.7229,
+      "gpuMsMin16x": 0.7475,
+      "gpuDeltaMin16x": 0.6892
     },
     "smaa": {
-      "wallMs16x": 0.1708,
-      "wallDelta16x": 0.0521,
-      "gpuMsMin16x": 0.1976,
-      "gpuDeltaMin16x": 0.1393
+      "wallMs16x": 0.75,
+      "wallDelta16x": 0.6063,
+      "gpuMsMin16x": 0.2028,
+      "gpuDeltaMin16x": 0.1444
     },
     "smaalin": {
-      "wallMs16x": 0.1812,
-      "wallDelta16x": 0.0313,
-      "gpuMsMin16x": 0.343,
-      "gpuDeltaMin16x": 0.2847
+      "wallMs16x": 1.2354,
+      "wallDelta16x": 1.1021,
+      "gpuMsMin16x": 0.3738,
+      "gpuDeltaMin16x": 0.3154
     },
     "icaa": {
-      "wallMs16x": 0.8167,
-      "wallDelta16x": 0.65,
-      "gpuMsMin16x": 0.6574,
-      "gpuDeltaMin16x": 0.599
+      "wallMs16x": 0.7604,
+      "wallDelta16x": 0.625,
+      "gpuMsMin16x": 0.6543,
+      "gpuDeltaMin16x": 0.596
     },
     "icaafast": {
-      "wallMs16x": 0.3521,
-      "wallDelta16x": 0.2354,
-      "gpuMsMin16x": 0.2652,
-      "gpuDeltaMin16x": 0.2068
+      "wallMs16x": 0.3417,
+      "wallDelta16x": 0.2,
+      "gpuMsMin16x": 0.2662,
+      "gpuDeltaMin16x": 0.2079
     },
     "traa": {
-      "wallMs16x": 0.1896,
-      "wallDelta16x": 0.0479,
-      "gpuMsMin16x": 0.7363,
-      "gpuDeltaMin16x": 0.6779
+      "wallMs16x": 1.5979,
+      "wallDelta16x": 1.4583,
+      "gpuMsMin16x": 0.8028,
+      "gpuDeltaMin16x": 0.7444
     },
     "ssaa": {
-      "wallMs16x": 0.1979,
-      "wallDelta16x": 0.0562,
-      "gpuMsMin16x": 0.3195,
-      "gpuDeltaMin16x": 0.2611
+      "wallMs16x": 2.5229,
+      "wallDelta16x": 2.4125,
+      "gpuMsMin16x": 0.3973,
+      "gpuDeltaMin16x": 0.3389
     }
   },
   "perfNote": "delta = cost over the No-AA blit, round-local, sustained batches. traa/ssaa include their internal scene render(s): traa renders the scene once with a velocity MRT, ssaa renders it 4x — their deltas are full-frame costs, not post-pass costs."

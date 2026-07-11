@@ -1,19 +1,34 @@
 # ICAA — Isoline-Coverage Anti-Aliasing
 
-A **novel single-frame, purely spatial post-process anti-aliasing** technique implemented
-for **Three.js WebGPU** (TSL node), benchmarked head-to-head against a faithful port of
-**NVIDIA FXAA 3.11**. ICAA is not based on FXAA, SMAA, CMAA2, MSAA, TAA, SSAA, or any
-jittered-accumulation scheme.
+A **single-frame, purely spatial post-process anti-aliasing** technique implemented
+for **Three.js WebGPU** (TSL node), benchmarked head-to-head against a port of
+**NVIDIA FXAA 3.11** and every AA method three.js ships. ICAA is not based on FXAA,
+SMAA, CMAA2, MSAA, TAA, SSAA, or any jittered-accumulation scheme.
 
-Design goals, all verified by the included in-page benchmark:
+**On novelty, precisely:** the estimator (phase-staggered isoline crossings fit by
+least squares, gated by structure-tensor coherence) appears to be new as a real-time
+AA shader. The surrounding framework — infer a sub-pixel edge from the aliased image,
+compute box coverage, resynthesize the pixel from two side colors — has a lineage
+going back to Bloomenthal 1983 ("Edge Inference with Applications to Antialiasing"),
+with relatives in Jensen–Anastassiou 1995 (step-edge fitting), Lau 2003 (image-domain
+fit-and-reshade postfilter), Trujillo-Pino 2013 (partial-area-effect sub-pixel edges),
+and Nasonov 2016 (structure-tensor edge/texture separation). Fair summary: **a new
+local estimator and texture gate inside an old inference→coverage→resynthesis idea.**
 
-1. **Higher edge quality than FXAA 3.11** (measured against a 4×4 supersampled reference
-   that is used for *evaluation only*).
-2. **No texture or edge blurring** — the filter is *identity off-edge by construction*.
-3. **Better temporal stability than FXAA 3.11** under sub-pixel motion, without any
-   temporal accumulation or history.
-4. **Transparency handled in image space** — alpha-blended and alpha-*tested* edges are
-   anti-aliased with no alpha-to-coverage, because ICAA runs on the final composite.
+Measured results (details and caveats below):
+
+1. **Best edge accuracy in the field measured** — +3.6 to +5.6 dB over FXAA 3.11 on
+   aliased-edge pixels vs a 4×4 supersampled reference (evaluation only).
+2. **Least texture alteration in the field** — ~4× lower alteration RMSE and ~5–6×
+   fewer altered texture pixels than FXAA 3.11; identity off-edge by construction.
+3. **Temporal stability is mixed, honestly**: ICAA HQ edges out FXAA 3.11 on shimmer
+   energy (0.347 vs 0.370) but both presets lose to it on Δ-tracking error, and
+   three's SMAA beats everything single-frame temporally (0.113). An earlier version
+   of this README claimed a clean temporal win over FXAA 3.11 — that was an artifact
+   of a bug in our FXAA port (see "Corrections", below).
+4. **Transparency handled in image space** — alpha-blended and alpha-*tested* edges
+   are anti-aliased with no alpha-to-coverage, because ICAA runs on the final
+   composite.
 
 ## Results (laptop RTX 4090, Chrome WebGPU, this repo's benchmark at 1152×768)
 
@@ -22,29 +37,51 @@ Two presets of the same algorithm: **ICAA HQ** (maximum quality) and **ICAA Fast
 method three.js ships is measured alongside (`artifacts/bench-overlay.png` is a
 screenshot-ready table of everything below).
 
-| method | edge PSNR (dB) ↑ | tex RMSE ↓ | tex alt % ↓ | Δ-err ↓ | shimmer ↓ | GPU Δms @1080p ↓ |
-|---|---|---|---|---|---|---|
-| No AA | 11.55 | 0 | 0 | 1.883 | 0.591 | 0 |
-| FXAA 3.11 (HQ, our port) | 16.66 | 76.0 | 39.6 | 1.777 | 0.404 | **0.021** |
-| FXAA (three r178) | 16.08 | 52.3 | 37.6 | 1.645 | 0.331 | 0.166 |
-| SMAA (three, as shipped) | 15.75 | 12.9 | 12.2 | 1.558 | **0.113** | 0.026 |
-| SMAA (three, linear-fed) | 19.91 | 21.7 | 12.2 | 1.547 | 0.123 | 0.057 |
-| **ICAA HQ** | **21.33** | **10.8** | **6.7** | 1.700 | 0.347 | 0.151 |
-| **ICAA Fast** | 19.36 | 10.9 | **5.8** | 1.764 | 0.385 | 0.052 |
-| TRAA (three r178, temporal) | 15.01 | 37.0 | 43.1 | 1.392† | −0.87† | 0.176† |
-| SSAA 4-sample (three) | 17.07 | 33.4‡ | 42.6‡ | 1.102 | 0.484 | 0.051† |
+| method | edge PSNR ↑ | global PSNR ↑ | tex RMSE ↓ | tex alt % ↓ | Δ-err ↓ | shimmer ↓ | GPU Δms @1080p ↓ |
+|---|---|---|---|---|---|---|---|
+| No AA | 11.55 | 22.28 | 0 | 0 | 1.883 | 0.591 | 0 |
+| FXAA 3.11 (our port, fixed) | 15.73 | 28.70 | 39.8 | 36.0 | **1.645** | 0.370 | **0.015** |
+| FXAA (three r178) | 16.08 | 25.45 | 52.3 | 37.6 | 1.645 | 0.331 | 0.115 |
+| SMAA (three, as shipped) | 15.75 | 23.74 | 12.9 | 12.2 | 1.558 | **0.113** | 0.02–0.24† |
+| SMAA (three, linear-fed) | 19.91 | 23.91 | 21.7 | 12.2 | 1.547 | 0.123 | 0.04–0.36† |
+| **ICAA HQ** | **21.33** | 22.65 | **10.8** | 6.7 | 1.700 | 0.347 | 0.11–0.15 |
+| **ICAA Fast** | 19.36 | 22.63 | 10.9 | **5.8** | 1.764 | 0.385 | 0.038 |
+| TRAA (three r178, temporal) | 14.71 | 30.13 | 37.7 | 43.1 | 1.408‡ | −0.87‡ | 0.12–0.41† |
+| SSAA 4-sample (three) | 17.07 | 33.73 | 33.4§ | 42.6§ | 1.102 | 0.484 | 0.04†–1.59 |
 
-† TRAA/SSAA render the scene internally, so their GPU deltas are full-frame (not
-post-pass) costs; TRAA's below-reference roughness/flicker is the ghosting signature
-of three's TRAA (output smoother than ground-truth motion — history not rejected).
-‡ SSAA "alters" the texture panel by genuinely filtering it — the do-no-harm metric
-reads that as change; it is not blur in the FXAA sense.
+† Pass-based methods (SMAA internals, TRAA, SSAA) run extra internal passes; three's
+timestamp pool under-counts those (it keys queries per render context), so their cost
+is given as a range: timestamp delta (lower bound) to sustained wall-clock delta
+(upper bound, CPU-inclusive). SSAA's wall figure (its 4 scene renders) is the real one.
+‡ TRAA's below-reference roughness/flicker is the ghosting signature of three's TRAA
+(output smoother than ground-truth motion — history not rejected).
+§ The "tex" metrics measure *intervention* vs the no-AA image, by design (the question
+they answer is "does the filter touch texture that needed no fixing"). SSAA/TRAA/SMAA
+legitimately filter the panel; for them read these columns as "how much they change
+texture", not "damage". Global PSNR vs the supersampled reference is reported for the
+opposite view: it rewards prefiltering 1:1 texture toward the box-filtered ideal
+(hence SSAA/TRAA lead it) and confirms ICAA introduces no off-edge damage (≥ No AA).
 
 Notable: three's SMAA node fed the display-referred image (as-shipped wiring) loses
 to FXAA on edge accuracy; fed linearized input per its own header comment it reaches
 19.9 dB. SMAA is decisively the most temporally stable single-frame method. ICAA HQ
-holds the best edge accuracy and texture preservation of everything measured,
-including SSAA-4 (which needs 4 scene renders).
+holds the best aliased-edge accuracy and the least texture intervention of everything
+measured. SSAA-4 is scored under a color-space handicap on edge PSNR (three's SSAA
+accumulates display-encoded values while the reference averages in linear light), so
+"ICAA beats SSAA on edges" should NOT be concluded from this table.
+
+**Corrections from independent review.** An adversarial review (GPT-5.6-Sol via
+Codex CLI) of an earlier revision found: (1) our FXAA 3.11 port dropped the
+`subpixG/subpixH` lines, over-applying the subpixel blur (f instead of 0.75·f²) —
+fixed; FXAA's texture alteration halved and its temporal scores improved, which
+flipped the temporal comparison (earlier claim retracted above); (2) frame-scoped
+node updates (SMAA/TRAA/SSAA internals) executed once per timing batch instead of
+per pass — fixed by advancing the node frame id per pass; their costs are now
+reported as ranges; (3) the temporal metrics are gameable by a frozen frame (a
+static image scores a perfect Δ-err of 0.974 and zero roughness) — they are only
+meaningful between methods that actually track content, and are reported with that
+caveat; (4) prior art: the inference→coverage→resynthesis framework dates to
+Bloomenthal 1983 (see "On novelty" above).
 
 **Performance, honestly stated.** Measuring sub-0.1 ms GPU passes in a browser is
 treacherous, and two artifacts had to be found and removed before these numbers were
@@ -57,14 +94,13 @@ with pixel count and reproduced at both 1080p and 16× pixels. FXAA 3.11 and ICA
 are stable across every load regime tested; ICAA HQ and three's shipped FXAA are
 clock/occupancy-sensitive (the ranges above — under continuous full-utilization load
 they converge onto the same memory-bandwidth ceiling as ICAA Fast). Bottom line:
-ICAA Fast costs **~2.2–2.4× FXAA 3.11** (0.037 vs 0.015 ms at 1080p on a laptop RTX 4090),
-is cheaper than the FXAA node three.js actually ships, and sits far below 1% of a
+ICAA Fast costs **~2.5× FXAA 3.11** (0.038 vs 0.015 ms at 1080p on a laptop RTX 4090),
+is ~3× cheaper than the FXAA node three.js actually ships, and sits far below 1% of a
 60 fps frame budget at 4K — but NVIDIA's FXAA 3.11 itself remains cheaper in raw
 microseconds: a method that fits sub-pixel edge geometry does more work per edge
-pixel than a directional blur. If "outperforms" must include raw microseconds against
-FXAA 3.11, that clause is NOT met — the claim ICAA does make is: at ~2× a microscopic
-cost, every quality and temporal-quality metric is better, with textures essentially
-untouched.
+pixel than a directional blur. What ICAA buys for that ~2.5×: +3.6 to +5.6 dB edge
+accuracy and ~5–6× fewer altered texture pixels, at FXAA-grade deployability
+(single pass, no LUTs, no history, no extra buffers).
 
 - **Edge quality**: ICAA reconstructs near-reference coverage ramps; on shallow (≈1°)
   edges its output is visually indistinguishable from the supersampled reference where
@@ -74,13 +110,14 @@ untouched.
   ICAA "alteration" is dominated by *genuinely aliased* diagonal texture edges, which an
   ideal AA *should* touch.
 - **Temporal stability** (16-frame sub-pixel pan, no history): three metrics are
-  reported. Both ICAA presets beat FXAA 3.11 on the two that measure temporal
-  *quality* — Δ-error (how closely frame-to-frame change matches the reference's
-  change; punishes both popping and freezing) and excess roughness (mean |second
-  difference| = shimmer / crawl energy). FXAA leads only the magnitude-only "excess
-  activity" metric, which rewards its mostly *static* blur: a frozen image scores best
-  on that metric no matter how wrong it is. ICAA's changes are more numerous but track
-  the ground-truth motion more accurately and with less flicker energy.
+  reported — excess activity (|Δframe| beyond the reference's), Δ-error
+  (|Δframe − Δreference|, i.e. tracking error) and excess roughness (mean |second
+  difference| = shimmer/crawl energy). After the FXAA-port fix the comparison is
+  honest but mixed: ICAA HQ edges out FXAA 3.11 on shimmer (0.347 vs 0.370), FXAA
+  wins Δ-error against both presets, and SMAA beats all of them decisively. All
+  three metrics reward stillness to some degree (a frozen frame would score a
+  "perfect" Δ-error and zero roughness), so they are comparisons between methods
+  that actually track content, not absolute quality scores.
 - **Transparents**: the scene contains alpha-blended quads/disks and an alpha-tested
   cutout with interior texture detail. ICAA smooths their silhouettes in image space
   (no A2C) while preserving the interior detail (`artifacts/strip-cutout.png`).
@@ -191,7 +228,7 @@ Tunables (uniforms on the node): `contrastAbs`, `contrastRel`, `cohMin`, `streng
 
 ## Honest limitations
 
-- NVIDIA FXAA 3.11 itself is still ~2.2–2.4× cheaper than ICAA Fast (and up to ~6×
+- NVIDIA FXAA 3.11 itself is still ~2.5× cheaper than ICAA Fast (and up to ~7×
   vs ICAA HQ under unfavorable clock regimes) in raw microseconds; both presets beat
   the FXAA node three.js ships, and both are far below 1% of a 60 fps frame budget at
   4K, but a sub-pixel geometric estimator cannot match a 5-tap-early-exit blur on pure

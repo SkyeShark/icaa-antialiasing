@@ -549,6 +549,7 @@ async function init() {
 
 		const edgeMask = new Uint8Array( W * H );
 		const texMask = new Uint8Array( W * H );
+		const allMask = new Uint8Array( W * H );
 		let edgeCount = 0, texCount = 0;
 
 		for ( let y = BORDER; y < H - BORDER; y ++ ) {
@@ -556,6 +557,7 @@ async function init() {
 			for ( let x = BORDER; x < W - BORDER; x ++ ) {
 
 				const i = y * W + x, o = i * 4;
+				allMask[ i ] = 1;
 				if ( inPanel( x, y ) ) {
 
 					texMask[ i ] = 1; texCount ++;
@@ -603,7 +605,7 @@ async function init() {
 
 		}
 
-		return { edgeMask, texMask, act, edgeCount, texCount };
+		return { edgeMask, texMask, allMask, act, edgeCount, texCount };
 
 	}
 
@@ -756,16 +758,24 @@ async function init() {
 
 		}
 
+		// three advances NodeFrame.frameId only in its rAF animation loop, so
+		// FRAME-scoped node work (SMAA's internal passes, TRAA/SSAA scene
+		// renders) would execute once per synchronous batch instead of once per
+		// pass. Bump the frame id manually so every timed pass does real work.
+		const nodeFrame = renderer._nodes && renderer._nodes.nodeFrame;
+
 		const timeBatch = async ( m ) => {
 
 			quad.material = mats[ m ];
 			renderer.setRenderTarget( tgtA );
+			if ( nodeFrame ) nodeFrame.frameId ++;
 			quad.render( renderer );
 			await renderer.readRenderTargetPixelsAsync( tgtA, 0, 0, 1, 1 ); // sync
 			const t0 = performance.now();
 			for ( let i = 0; i < WPASS; i ++ ) {
 
 				renderer.setRenderTarget( i % 2 ? tgtB : tgtA );
+				if ( nodeFrame ) nodeFrame.frameId ++;
 				quad.render( renderer );
 
 			}
@@ -881,7 +891,7 @@ async function init() {
 			for ( const m of METHODS ) bufs[ m ] = await capture( m );
 			const ref = await capture( 'ref' );
 
-			const { edgeMask, texMask, act, edgeCount, texCount } = buildMasks( ref, bufs.noaa );
+			const { edgeMask, texMask, allMask, act, edgeCount, texCount } = buildMasks( ref, bufs.noaa );
 			out.edgePixels = edgeCount;
 			out.texturePixels = texCount;
 
@@ -891,6 +901,7 @@ async function init() {
 
 				out.spatial[ m ] = {
 					edgePSNR: + psnr( mseMasked( bufs[ m ], ref, edgeMask ) ).toFixed( 3 ),
+					globalPSNR: + psnr( mseMasked( bufs[ m ], ref, allMask ) ).toFixed( 3 ),
 					textureRMSE: + Math.sqrt( mseMasked( bufs[ m ], bufs.noaa, texMask ) ).toFixed( 4 ),
 					textureAlteredPct: + alteredPct( bufs[ m ], bufs.noaa, texMask, 2 ).toFixed( 3 ),
 				};
@@ -999,19 +1010,18 @@ async function init() {
 		rows.push( 'ICAA benchmark  —  ' + o.resolution + '  —  backend: ' + o.backend );
 		rows.push( 'reference: ' + o.reference + '   edge px: ' + o.edgePixels + '   texture px: ' + o.texturePixels );
 		rows.push( '' );
-		rows.push( 'method        edgePSNR   texRMSE  texAlt%   flicker  excess   dErr   rough  xRough  gpuD@1080  wallD@1080' );
+		rows.push( 'method        edgePSNR   gPSNR   texRMSE  texAlt%  excess   dErr  xRough  gpuD@1080  wallD@1080' );
 		for ( const m of METHODS ) {
 
 			const s = o.spatial[ m ], t = o.temporal[ m ], p = o.perf[ m ];
 			rows.push(
 				NAME[ m ].padEnd( 13 ) +
 				String( s.edgePSNR ).padStart( 8 ) +
+				String( s.globalPSNR ).padStart( 8 ) +
 				String( s.textureRMSE ).padStart( 10 ) +
-				String( s.textureAlteredPct ).padStart( 9 ) +
-				String( t.flicker ).padStart( 10 ) +
+				String( s.textureAlteredPct ).padStart( 8 ) +
 				String( t.excessVsRef ).padStart( 8 ) +
 				String( t.deltaErr ).padStart( 7 ) +
-				String( t.roughness ).padStart( 8 ) +
 				String( t.excessRoughness ).padStart( 8 ) +
 				String( p.gpuDeltaMin16x ?? '-' ).padStart( 9 ) +
 				String( p.wallDelta16x ).padStart( 10 )

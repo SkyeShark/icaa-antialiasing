@@ -249,7 +249,9 @@ class FXAA311Node extends TempNode {
 			const goodSpan = select( directionN, goodSpanN, goodSpanP );
 			const pixelOffset = dst.mul( spanLengthRcp.negate() ).add( 0.5 );
 			const pixelOffsetGood = select( goodSpan, pixelOffset, 0.0 );
-			const pixelOffsetSubpix = max( pixelOffsetGood, subpixF ).toVar();
+			const subpixG = subpixF.mul( subpixF );
+			const subpixH = subpixG.mul( fxaaQualitySubpix );
+			const pixelOffsetSubpix = max( pixelOffsetGood, subpixH ).toVar();
 
 			If( horzSpan.not(), () => {
 
