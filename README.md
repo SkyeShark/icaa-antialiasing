@@ -1,5 +1,11 @@
 # ICAA — Isoline-Coverage Anti-Aliasing
 
+**▶ [Live demo & in-browser benchmark](https://skyeshark.github.io/icaa-antialiasing/)** —
+needs WebGPU (Chrome/Edge). Keys `1–0` switch between all nine AA methods, `9` is a
+draggable ICAA|FXAA split view, `B` runs the full benchmark on *your* GPU (~3 min),
+`D` cycles ICAA's debug views. First visit compiles shaders — give it a few seconds
+to a minute; every later load is instant.
+
 A **novel single-frame, purely spatial post-process anti-aliasing** technique
 implemented for **Three.js WebGPU** (TSL node), benchmarked head-to-head against a
 port of **NVIDIA FXAA 3.11** and every AA method three.js ships. ICAA is not based on
