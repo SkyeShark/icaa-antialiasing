@@ -1294,6 +1294,9 @@ async function init() {
 		renderer.setRenderTarget( null );
 		quad.render( renderer );
 
+		// drain the timestamp query pool (fire-and-forget) so it never overflows
+		if ( renderer.hasFeature( 'timestamp-query' ) ) renderer.resolveTimestampsAsync( 'render' ).catch( () => {} );
+
 		document.getElementById( 'fps' ).textContent = ema > 0 ? ( 1000 / ema ).toFixed( 0 ) + ' fps' : '';
 
 	}
