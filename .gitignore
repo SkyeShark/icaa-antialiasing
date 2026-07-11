@@ -1,0 +1,4 @@
+node_modules/
+artifacts/init-failure.png
+tools/codex-review-prompt.txt
+.vite/

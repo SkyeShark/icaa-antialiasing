@@ -1,0 +1,108 @@
+{
+  "v17": {
+    "resolution": "1152x768",
+    "reference": "4x4 supersample (evaluation only)",
+    "backend": "WebGPU",
+    "edgePixels": 15131,
+    "texturePixels": 225680,
+    "spatial": {
+      "noaa": {
+        "edgePSNR": 11.548,
+        "textureRMSE": 0,
+        "textureAlteredPct": 0
+      },
+      "fxaa311": {
+        "edgePSNR": 16.659,
+        "textureRMSE": 76.0057,
+        "textureAlteredPct": 39.553
+      },
+      "fxaathree": {
+        "edgePSNR": 16.082,
+        "textureRMSE": 52.2912,
+        "textureAlteredPct": 37.646
+      },
+      "icaa": {
+        "edgePSNR": 21.326,
+        "textureRMSE": 10.7986,
+        "textureAlteredPct": 6.682
+      },
+      "icaafast": {
+        "edgePSNR": 19.364,
+        "textureRMSE": 10.9024,
+        "textureAlteredPct": 5.794
+      }
+    },
+    "temporal": {
+      "reference": 0.9743,
+      "referenceRoughness": 1.3967,
+      "noaa": {
+        "flicker": 1.0168,
+        "excessVsRef": 0.0425,
+        "deltaErr": 1.8825,
+        "roughness": 1.9881,
+        "excessRoughness": 0.5914
+      },
+      "fxaa311": {
+        "flicker": 1.0252,
+        "excessVsRef": 0.0508,
+        "deltaErr": 1.7767,
+        "roughness": 1.8006,
+        "excessRoughness": 0.4039
+      },
+      "fxaathree": {
+        "flicker": 1.0366,
+        "excessVsRef": 0.0623,
+        "deltaErr": 1.6445,
+        "roughness": 1.7281,
+        "excessRoughness": 0.3314
+      },
+      "icaa": {
+        "flicker": 1.0532,
+        "excessVsRef": 0.0788,
+        "deltaErr": 1.7004,
+        "roughness": 1.7439,
+        "excessRoughness": 0.3472
+      },
+      "icaafast": {
+        "flicker": 1.0398,
+        "excessVsRef": 0.0655,
+        "deltaErr": 1.7644,
+        "roughness": 1.7812,
+        "excessRoughness": 0.3845
+      }
+    },
+    "perf": {
+      "noaa": {
+        "gpuMs16x": 0.0983,
+        "gpuDelta16x": 0,
+        "wallMs16x": 0.145,
+        "wallDelta16x": 0
+      },
+      "fxaa311": {
+        "gpuMs16x": 0.254,
+        "gpuDelta16x": 0.1556,
+        "wallMs16x": 0.2075,
+        "wallDelta16x": 0.0625
+      },
+      "fxaathree": {
+        "gpuMs16x": 1.2708,
+        "gpuDelta16x": 1.1725,
+        "wallMs16x": 0.85,
+        "wallDelta16x": 0.705
+      },
+      "icaa": {
+        "gpuMs16x": 1.1049,
+        "gpuDelta16x": 1.0066,
+        "wallMs16x": 0.8125,
+        "wallDelta16x": 0.6675
+      },
+      "icaafast": {
+        "gpuMs16x": 0.4485,
+        "gpuDelta16x": 0.3502,
+        "wallMs16x": 0.3175,
+        "wallDelta16x": 0.1725
+      }
+    },
+    "perfNote": "measured at 4608x3072 (16x pixels); delta = cost over the No-AA blit"
+  }
+}
