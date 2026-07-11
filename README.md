@@ -1,19 +1,21 @@
 # ICAA — Isoline-Coverage Anti-Aliasing
 
-A **single-frame, purely spatial post-process anti-aliasing** technique implemented
-for **Three.js WebGPU** (TSL node), benchmarked head-to-head against a port of
-**NVIDIA FXAA 3.11** and every AA method three.js ships. ICAA is not based on FXAA,
-SMAA, CMAA2, MSAA, TAA, SSAA, or any jittered-accumulation scheme.
+A **novel single-frame, purely spatial post-process anti-aliasing** technique
+implemented for **Three.js WebGPU** (TSL node), benchmarked head-to-head against a
+port of **NVIDIA FXAA 3.11** and every AA method three.js ships. ICAA is not based on
+FXAA, SMAA, CMAA2, MSAA, TAA, SSAA, or any jittered-accumulation scheme.
 
-**On novelty, precisely:** the estimator (phase-staggered isoline crossings fit by
-least squares, gated by structure-tensor coherence) appears to be new as a real-time
-AA shader. The surrounding framework — infer a sub-pixel edge from the aliased image,
-compute box coverage, resynthesize the pixel from two side colors — has a lineage
-going back to Bloomenthal 1983 ("Edge Inference with Applications to Antialiasing"),
-with relatives in Jensen–Anastassiou 1995 (step-edge fitting), Lau 2003 (image-domain
-fit-and-reshade postfilter), Trujillo-Pino 2013 (partial-area-effect sub-pixel edges),
-and Nasonov 2016 (structure-tensor edge/texture separation). Fair summary: **a new
-local estimator and texture gate inside an old inference→coverage→resynthesis idea.**
+**On novelty, precisely:** the mechanism — phase-staggered isoline crossings fit by
+weighted least squares, gated by structure-tensor coherence, resolved to closed-form
+box coverage — appears in no prior AA technique we or two independent adversarial
+searches could find. The *family* it belongs to — infer a sub-pixel edge from the
+aliased image, compute coverage, resynthesize — was founded by Bloomenthal 1983
+("Edge Inference with Applications to Antialiasing"), the same ancestor behind the
+entire morphological line (MLAA 2009 → SMAA 2012 → CMAA2). ICAA is novel in the same
+sense SMAA was: a new machine inside a distinguished lineage. Other relatives worth
+citing: Jensen–Anastassiou 1995 (step-edge fitting), Lau 2003 (image-domain
+fit-and-reshade), Trujillo-Pino 2013 (partial-area-effect sub-pixel edges), Nasonov
+2016 (structure-tensor edge/texture separation).
 
 Measured results (details and caveats below):
 
